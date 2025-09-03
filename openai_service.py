@@ -69,8 +69,18 @@ def generate_career_recommendations(user_profile):
         
     except Exception as e:
         print(f"Error generating career recommendations: {e}")
+        error_message = str(e)
+        if "429" in error_message or "quota" in error_message.lower():
+            return {
+                "error": "OpenAI API quota exceeded. Please check your OpenAI account billing and add credits to continue using the AI features.",
+                "career_recommendations": [],
+                "learning_paths": [],
+                "strengths": [],
+                "areas_for_improvement": [],
+                "next_steps": []
+            }
         return {
-            "error": "Failed to generate career recommendations",
+            "error": f"Failed to generate career recommendations: {error_message}",
             "career_recommendations": [],
             "learning_paths": [],
             "strengths": [],
@@ -126,6 +136,23 @@ def generate_aptitude_test(interests, skills):
         
     except Exception as e:
         print(f"Error generating aptitude test: {e}")
+        error_message = str(e)
+        if "429" in error_message or "quota" in error_message.lower():
+            # Return default questions with quota error message
+            return [
+                {
+                    "id": 1,
+                    "question": "⚠️ OpenAI quota exceeded. Using basic questions. How do you prefer to work on complex problems?",
+                    "options": ["Break them into smaller parts", "Tackle them head-on", "Collaborate with others", "Research thoroughly first"],
+                    "category": "problem_solving"
+                },
+                {
+                    "id": 2,
+                    "question": "What type of work environment motivates you most?",
+                    "options": ["Fast-paced and dynamic", "Quiet and focused", "Collaborative and social", "Structured and organized"],
+                    "category": "work_environment"
+                }
+            ]
         # Return default questions if OpenAI fails
         return [
             {
