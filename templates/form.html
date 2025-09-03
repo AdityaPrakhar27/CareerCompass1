@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Assessment Form - AI Career Guidance</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i data-feather="compass" class="me-2"></i>
+                AI Career Guidance
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/form">Get Started</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Progress Steps -->
+                <div class="card mb-4 bg-dark border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="step-item active" id="step1">
+                                <div class="step-circle">1</div>
+                                <span class="step-label">Profile</span>
+                            </div>
+                            <div class="step-connector"></div>
+                            <div class="step-item" id="step2">
+                                <div class="step-circle">2</div>
+                                <span class="step-label">Aptitude Test</span>
+                            </div>
+                            <div class="step-connector"></div>
+                            <div class="step-item" id="step3">
+                                <div class="step-circle">3</div>
+                                <span class="step-label">Results</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert for messages -->
+                <div id="alertContainer"></div>
+
+                <!-- Profile Form -->
+                <div class="card bg-dark border-0" id="profileForm">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i data-feather="user" class="me-2"></i>
+                            Tell Us About Yourself
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="userProfileForm" novalidate>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                    <div class="invalid-feedback">
+                                        Please provide your full name.
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="age" class="form-label">Age *</label>
+                                    <input type="number" class="form-control" id="age" name="age" min="16" max="65" required>
+                                    <div class="invalid-feedback">
+                                        Please provide a valid age (16-65).
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="skills" class="form-label">Skills & Competencies *</label>
+                                <textarea class="form-control" id="skills" name="skills" rows="3" 
+                                    placeholder="e.g., Programming, Communication, Problem-solving, Leadership..." required></textarea>
+                                <div class="invalid-feedback">
+                                    Please describe your skills and competencies.
+                                </div>
+                                <div class="form-text">List your technical and soft skills separated by commas</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="interests" class="form-label">Interests & Passions *</label>
+                                <textarea class="form-control" id="interests" name="interests" rows="3" 
+                                    placeholder="e.g., Technology, Healthcare, Arts, Business, Environment..." required></textarea>
+                                <div class="invalid-feedback">
+                                    Please describe your interests and passions.
+                                </div>
+                                <div class="form-text">What activities or subjects genuinely excite you?</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="aspirations" class="form-label">Career Aspirations *</label>
+                                <textarea class="form-control" id="aspirations" name="aspirations" rows="3" 
+                                    placeholder="e.g., Become a software engineer, Start my own business, Work in healthcare..." required></textarea>
+                                <div class="invalid-feedback">
+                                    Please describe your career aspirations.
+                                </div>
+                                <div class="form-text">Where do you see yourself professionally in the future?</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="experience" class="form-label">Past Experience *</label>
+                                <textarea class="form-control" id="experience" name="experience" rows="4" 
+                                    placeholder="e.g., Internships, part-time jobs, volunteer work, projects..." required></textarea>
+                                <div class="invalid-feedback">
+                                    Please describe your past experience.
+                                </div>
+                                <div class="form-text">Include education, work experience, projects, and relevant activities</div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-feather="arrow-right" class="me-2"></i>
+                                    Continue to Aptitude Test
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Aptitude Test -->
+                <div class="card bg-dark border-0 d-none" id="aptitudeTest">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i data-feather="clipboard" class="me-2"></i>
+                            Aptitude Assessment
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">
+                            Answer the following questions to help us better understand your work style and preferences.
+                        </p>
+                        <form id="aptitudeForm">
+                            <div id="questionsContainer">
+                                <!-- Questions will be loaded here dynamically -->
+                            </div>
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="goBackToProfile()">
+                                    <i data-feather="arrow-left" class="me-2"></i>
+                                    Back
+                                </button>
+                                <button type="submit" class="btn btn-primary flex-fill">
+                                    <i data-feather="check" class="me-2"></i>
+                                    Get My Career Recommendations
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="card bg-dark border-0 d-none" id="loadingCard">
+                    <div class="card-body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h5>Analyzing Your Profile...</h5>
+                        <p class="text-muted">Our AI is generating personalized career recommendations for you.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+        
+        let userProfile = {};
+        let aptitudeQuestions = [];
+        
+        // Form submission handler
+        document.getElementById('userProfileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+            
+            // Collect form data
+            const formData = new FormData(this);
+            userProfile = {
+                name: formData.get('name'),
+                age: formData.get('age'),
+                skills: formData.get('skills'),
+                interests: formData.get('interests'),
+                aspirations: formData.get('aspirations'),
+                experience: formData.get('experience')
+            };
+            
+            // Generate aptitude test
+            await generateAptitudeTest();
+        });
+        
+        // Aptitude form submission handler
+        document.getElementById('aptitudeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await submitCompleteProfile();
+        });
+        
+        async function generateAptitudeTest() {
+            try {
+                showAlert('Generating personalized aptitude test...', 'info');
+                
+                const response = await fetch('/api/generate_aptitude_test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        interests: userProfile.interests,
+                        skills: userProfile.skills
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    aptitudeQuestions = data.questions;
+                    displayAptitudeTest();
+                    updateStep(2);
+                } else {
+                    throw new Error(data.error || 'Failed to generate aptitude test');
+                }
+                
+            } catch (error) {
+                console.error('Error generating aptitude test:', error);
+                showAlert('Failed to generate aptitude test. Please try again.', 'danger');
+            }
+        }
+        
+        function displayAptitudeTest() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            aptitudeQuestions.forEach((question, index) => {
+                const questionHtml = `
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Question ${index + 1}</h6>
+                        <p class="mb-3">${question.question}</p>
+                        <div class="row">
+                            ${question.options.map((option, optionIndex) => `
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" 
+                                               name="question_${question.id}" value="${optionIndex}" 
+                                               id="q${question.id}_${optionIndex}">
+                                        <label class="form-check-label" for="q${question.id}_${optionIndex}">
+                                            ${option}
+                                        </label>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHtml;
+            });
+            
+            // Hide profile form and show aptitude test
+            document.getElementById('profileForm').classList.add('d-none');
+            document.getElementById('aptitudeTest').classList.remove('d-none');
+            clearAlerts();
+        }
+        
+        async function submitCompleteProfile() {
+            try {
+                // Show loading
+                document.getElementById('aptitudeTest').classList.add('d-none');
+                document.getElementById('loadingCard').classList.remove('d-none');
+                updateStep(3);
+                
+                // Collect aptitude answers
+                const aptitudeAnswers = [];
+                aptitudeQuestions.forEach(question => {
+                    const selectedOption = document.querySelector(`input[name="question_${question.id}"]:checked`);
+                    if (selectedOption) {
+                        aptitudeAnswers.push({
+                            question_id: question.id,
+                            question: question.question,
+                            answer: question.options[selectedOption.value],
+                            category: question.category
+                        });
+                    }
+                });
+                
+                // Submit complete profile
+                const response = await fetch('/api/submit_profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ...userProfile,
+                        aptitude_answers: aptitudeAnswers
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Redirect to results page
+                    window.location.href = '/results';
+                } else {
+                    throw new Error(data.error || 'Failed to submit profile');
+                }
+                
+            } catch (error) {
+                console.error('Error submitting profile:', error);
+                showAlert('Failed to submit profile. Please try again.', 'danger');
+                document.getElementById('loadingCard').classList.add('d-none');
+                document.getElementById('aptitudeTest').classList.remove('d-none');
+                updateStep(2);
+            }
+        }
+        
+        function goBackToProfile() {
+            document.getElementById('aptitudeTest').classList.add('d-none');
+            document.getElementById('profileForm').classList.remove('d-none');
+            updateStep(1);
+        }
+        
+        function updateStep(stepNumber) {
+            // Reset all steps
+            document.querySelectorAll('.step-item').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            
+            // Mark completed steps
+            for (let i = 1; i < stepNumber; i++) {
+                document.getElementById(`step${i}`).classList.add('completed');
+            }
+            
+            // Mark current step as active
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+        }
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+        
+        function clearAlerts() {
+            document.getElementById('alertContainer').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

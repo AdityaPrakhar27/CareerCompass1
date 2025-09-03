@@ -1,0 +1,143 @@
+import json
+import os
+from openai import OpenAI
+
+# the newest OpenAI model is "gpt-5" which was released August 7, 2025.
+# do not change this unless explicitly requested by the user
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "default_api_key")
+openai = OpenAI(api_key=OPENAI_API_KEY)
+
+def generate_career_recommendations(user_profile):
+    """Generate personalized career recommendations using OpenAI"""
+    try:
+        prompt = f"""
+        Based on the following user profile, provide personalized career recommendations and learning paths.
+        
+        User Profile:
+        - Name: {user_profile['name']}
+        - Age: {user_profile['age']}
+        - Skills: {user_profile['skills']}
+        - Interests: {user_profile['interests']}
+        - Career Aspirations: {user_profile['aspirations']}
+        - Past Experience: {user_profile['experience']}
+        - Aptitude Test Answers: {user_profile.get('aptitude_answers', [])}
+        
+        Please provide a comprehensive career analysis in JSON format with the following structure:
+        {{
+            "career_recommendations": [
+                {{
+                    "title": "Career Title",
+                    "description": "Brief description of the career",
+                    "match_percentage": 85,
+                    "required_skills": ["skill1", "skill2"],
+                    "salary_range": "$50,000 - $80,000",
+                    "growth_prospects": "High/Medium/Low"
+                }}
+            ],
+            "learning_paths": [
+                {{
+                    "title": "Learning Path Title",
+                    "description": "Description of learning path",
+                    "duration": "6-12 months",
+                    "resources": ["resource1", "resource2"],
+                    "priority": "High/Medium/Low"
+                }}
+            ],
+            "strengths": ["strength1", "strength2"],
+            "areas_for_improvement": ["area1", "area2"],
+            "next_steps": ["step1", "step2"]
+        }}
+        
+        Provide at least 3 career recommendations and 3 learning paths. Be specific and actionable.
+        """
+        
+        response = openai.chat.completions.create(
+            model="gpt-5",
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are an expert career counselor with deep knowledge of various industries, job markets, and career development. Provide detailed, personalized, and actionable career guidance."
+                },
+                {"role": "user", "content": prompt}
+            ],
+            response_format={"type": "json_object"},
+            max_tokens=2000
+        )
+        
+        result = json.loads(response.choices[0].message.content)
+        return result
+        
+    except Exception as e:
+        print(f"Error generating career recommendations: {e}")
+        return {
+            "error": "Failed to generate career recommendations",
+            "career_recommendations": [],
+            "learning_paths": [],
+            "strengths": [],
+            "areas_for_improvement": [],
+            "next_steps": []
+        }
+
+def generate_aptitude_test(interests, skills):
+    """Generate aptitude test questions based on user interests and skills"""
+    try:
+        prompt = f"""
+        Create an aptitude test with 10 multiple-choice questions to assess career suitability.
+        Focus on the user's interests: {interests} and skills: {skills}
+        
+        Generate questions that test:
+        - Problem-solving abilities
+        - Communication preferences
+        - Work environment preferences
+        - Leadership style
+        - Learning preferences
+        - Decision-making approach
+        
+        Return the questions in JSON format:
+        {{
+            "questions": [
+                {{
+                    "id": 1,
+                    "question": "Question text here?",
+                    "options": ["Option A", "Option B", "Option C", "Option D"],
+                    "category": "problem_solving"
+                }}
+            ]
+        }}
+        
+        Make questions relevant to career assessment and personality traits that influence career success.
+        """
+        
+        response = openai.chat.completions.create(
+            model="gpt-5",
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are an expert in psychometric testing and career assessment. Create meaningful aptitude test questions that help identify suitable career paths."
+                },
+                {"role": "user", "content": prompt}
+            ],
+            response_format={"type": "json_object"},
+            max_tokens=1500
+        )
+        
+        result = json.loads(response.choices[0].message.content)
+        return result.get("questions", [])
+        
+    except Exception as e:
+        print(f"Error generating aptitude test: {e}")
+        # Return default questions if OpenAI fails
+        return [
+            {
+                "id": 1,
+                "question": "How do you prefer to work on complex problems?",
+                "options": ["Break them into smaller parts", "Tackle them head-on", "Collaborate with others", "Research thoroughly first"],
+                "category": "problem_solving"
+            },
+            {
+                "id": 2,
+                "question": "What type of work environment motivates you most?",
+                "options": ["Fast-paced and dynamic", "Quiet and focused", "Collaborative and social", "Structured and organized"],
+                "category": "work_environment"
+            }
+        ]
