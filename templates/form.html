@@ -190,7 +190,9 @@
         // Initialize Feather icons
         feather.replace();
         
-        // Use global variables from app.js
+        // Initialize page-specific variables
+        let formUserProfile = {};
+        let formAptitudeQuestions = [];
         
         // Form submission handler
         document.getElementById('userProfileForm').addEventListener('submit', async function(e) {
@@ -204,7 +206,7 @@
             
             // Collect form data
             const formData = new FormData(this);
-            userProfile = {
+            formUserProfile = {
                 name: formData.get('name'),
                 age: formData.get('age'),
                 skills: formData.get('skills'),
@@ -233,15 +235,15 @@
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        interests: userProfile.interests,
-                        skills: userProfile.skills
+                        interests: formUserProfile.interests,
+                        skills: formUserProfile.skills
                     })
                 });
                 
                 const data = await response.json();
                 
                 if (data.success) {
-                    aptitudeQuestions = data.questions;
+                    formAptitudeQuestions = data.questions;
                     displayAptitudeTest();
                     updateStep(2);
                 } else {
@@ -258,7 +260,7 @@
             const container = document.getElementById('questionsContainer');
             container.innerHTML = '';
             
-            aptitudeQuestions.forEach((question, index) => {
+            formAptitudeQuestions.forEach((question, index) => {
                 const questionHtml = `
                     <div class="mb-4">
                         <h6 class="fw-bold">Question ${index + 1}</h6>
@@ -297,7 +299,7 @@
                 
                 // Collect aptitude answers
                 const aptitudeAnswers = [];
-                aptitudeQuestions.forEach(question => {
+                formAptitudeQuestions.forEach(question => {
                     const selectedOption = document.querySelector(`input[name="question_${question.id}"]:checked`);
                     if (selectedOption) {
                         aptitudeAnswers.push({
@@ -316,7 +318,7 @@
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        ...userProfile,
+                        ...formUserProfile,
                         aptitude_answers: aptitudeAnswers
                     })
                 });

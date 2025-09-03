@@ -2,8 +2,8 @@
 
 // Global variables
 let currentStep = 1;
-let userProfile = {};
-let aptitudeQuestions = [];
+let globalUserProfile = {};
+let globalAptitudeQuestions = [];
 
 // Utility Functions
 function showAlert(message, type = 'info', containerId = 'alertContainer') {
@@ -148,18 +148,18 @@ function showStep(stepId) {
 
 // Profile Management Functions
 function saveUserProfile(profileData) {
-    userProfile = { ...userProfile, ...profileData };
+    globalUserProfile = { ...globalUserProfile, ...profileData };
     
     // Save to localStorage as backup
-    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+    localStorage.setItem('userProfile', JSON.stringify(globalUserProfile));
 }
 
 function loadUserProfile() {
     const saved = localStorage.getItem('userProfile');
     if (saved) {
         try {
-            userProfile = JSON.parse(saved);
-            return userProfile;
+            globalUserProfile = JSON.parse(saved);
+            return globalUserProfile;
         } catch (error) {
             console.error('Error loading saved profile:', error);
         }
@@ -168,7 +168,7 @@ function loadUserProfile() {
 }
 
 function clearUserProfile() {
-    userProfile = {};
+    globalUserProfile = {};
     localStorage.removeItem('userProfile');
 }
 
@@ -209,7 +209,7 @@ function renderAptitudeQuestion(question, index) {
 function collectAptitudeAnswers() {
     const answers = [];
     
-    aptitudeQuestions.forEach(question => {
+    globalAptitudeQuestions.forEach(question => {
         const selectedOption = document.querySelector(`input[name="question_${question.id}"]:checked`);
         if (selectedOption) {
             answers.push({
@@ -229,7 +229,7 @@ function validateAptitudeTest() {
     let isValid = true;
     const unansweredQuestions = [];
     
-    aptitudeQuestions.forEach((question, index) => {
+    globalAptitudeQuestions.forEach((question, index) => {
         const selectedOption = document.querySelector(`input[name="question_${question.id}"]:checked`);
         if (!selectedOption) {
             isValid = false;
