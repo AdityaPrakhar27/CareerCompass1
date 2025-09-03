@@ -1,15 +1,37 @@
 import json
 import os
-from openai import OpenAI
 
-# the newest OpenAI model is "gpt-5" which was released August 7, 2025.
-# do not change this unless explicitly requested by the user
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "default_api_key")
-openai = OpenAI(api_key=OPENAI_API_KEY)
+# Check which AI service to use based on available API keys
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+
+if GEMINI_API_KEY:
+    # Use Gemini API (free tier available)
+    from google import genai
+    from google.genai import types
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    AI_SERVICE = "GEMINI"
+elif OPENAI_API_KEY:
+    # Use OpenAI API
+    from openai import OpenAI
+    openai = OpenAI(api_key=OPENAI_API_KEY)
+    AI_SERVICE = "OPENAI"
+else:
+    AI_SERVICE = None
 
 def generate_career_recommendations(user_profile):
-    """Generate personalized career recommendations using OpenAI"""
+    """Generate personalized career recommendations using AI (Gemini or OpenAI)"""
     try:
+        if AI_SERVICE is None:
+            return {
+                "error": "No AI service configured. Please add either GEMINI_API_KEY or OPENAI_API_KEY to your environment variables.",
+                "career_recommendations": [],
+                "learning_paths": [],
+                "strengths": [],
+                "areas_for_improvement": [],
+                "next_steps": []
+            }
+
         prompt = f"""
         Based on the following user profile, provide personalized career recommendations and learning paths.
         
@@ -50,22 +72,41 @@ def generate_career_recommendations(user_profile):
         
         Provide at least 3 career recommendations and 3 learning paths. Be specific and actionable.
         """
-        
-        response = openai.chat.completions.create(
-            model="gpt-5",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are an expert career counselor with deep knowledge of various industries, job markets, and career development. Provide detailed, personalized, and actionable career guidance."
-                },
-                {"role": "user", "content": prompt}
-            ],
-            response_format={"type": "json_object"},
-            max_tokens=2000
-        )
-        
-        result = json.loads(response.choices[0].message.content)
-        return result
+
+        if AI_SERVICE == "GEMINI":
+            # Use Gemini API
+            system_prompt = "You are an expert career counselor with deep knowledge of various industries, job markets, and career development. Provide detailed, personalized, and actionable career guidance. Always respond with valid JSON format."
+            
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=[
+                    types.Content(role="user", parts=[types.Part(text=f"{system_prompt}\n\n{prompt}")])
+                ],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json"
+                )
+            )
+            
+            result = json.loads(response.text)
+            return result
+            
+        elif AI_SERVICE == "OPENAI":
+            # Use OpenAI API
+            response = openai.chat.completions.create(
+                model="gpt-5",
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are an expert career counselor with deep knowledge of various industries, job markets, and career development. Provide detailed, personalized, and actionable career guidance."
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"},
+                max_tokens=2000
+            )
+            
+            result = json.loads(response.choices[0].message.content)
+            return result
         
     except Exception as e:
         print(f"Error generating career recommendations: {e}")
@@ -91,6 +132,16 @@ def generate_career_recommendations(user_profile):
 def generate_aptitude_test(interests, skills):
     """Generate aptitude test questions based on user interests and skills"""
     try:
+        if AI_SERVICE is None:
+            return [
+                {
+                    "id": 1,
+                    "question": "⚠️ No AI service configured. How do you prefer to work on complex problems?",
+                    "options": ["Break them into smaller parts", "Tackle them head-on", "Collaborate with others", "Research thoroughly first"],
+                    "category": "problem_solving"
+                }
+            ]
+
         prompt = f"""
         Create an aptitude test with 10 multiple-choice questions to assess career suitability.
         Focus on the user's interests: {interests} and skills: {skills}
@@ -117,22 +168,41 @@ def generate_aptitude_test(interests, skills):
         
         Make questions relevant to career assessment and personality traits that influence career success.
         """
-        
-        response = openai.chat.completions.create(
-            model="gpt-5",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are an expert in psychometric testing and career assessment. Create meaningful aptitude test questions that help identify suitable career paths."
-                },
-                {"role": "user", "content": prompt}
-            ],
-            response_format={"type": "json_object"},
-            max_tokens=1500
-        )
-        
-        result = json.loads(response.choices[0].message.content)
-        return result.get("questions", [])
+
+        if AI_SERVICE == "GEMINI":
+            # Use Gemini API
+            system_prompt = "You are an expert in psychometric testing and career assessment. Create meaningful aptitude test questions that help identify suitable career paths. Always respond with valid JSON format."
+            
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=[
+                    types.Content(role="user", parts=[types.Part(text=f"{system_prompt}\n\n{prompt}")])
+                ],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json"
+                )
+            )
+            
+            result = json.loads(response.text)
+            return result.get("questions", [])
+            
+        elif AI_SERVICE == "OPENAI":
+            # Use OpenAI API
+            response = openai.chat.completions.create(
+                model="gpt-5",
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are an expert in psychometric testing and career assessment. Create meaningful aptitude test questions that help identify suitable career paths."
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"},
+                max_tokens=1500
+            )
+            
+            result = json.loads(response.choices[0].message.content)
+            return result.get("questions", [])
         
     except Exception as e:
         print(f"Error generating aptitude test: {e}")
